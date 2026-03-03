@@ -1,0 +1,72 @@
+{
+  "projectType": "frontend",
+  "projectName": "Daksh Sangal's Personal Website",
+  "projectDescription": "A personal blog and portfolio website built with Astro featuring a minimalist design and content management.",
+  "theme": "almond",
+  "primaryColor": "#8B5CF6",
+  "lightColor": "#A78BFA",
+  "darkColor": "#7C3AED",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting Started",
+        "pages": [
+          "introduction",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Project Structure",
+        "pages": [
+          "structure/overview",
+          "structure/components",
+          "structure/layouts",
+          "structure/pages"
+        ]
+      },
+      {
+        "group": "Content Management",
+        "pages": [
+          "content/blog-posts",
+          "content/configuration",
+          "content/styling"
+        ]
+      },
+      {
+        "group": "Customization",
+        "pages": [
+          "customization/theming",
+          "customization/navigation",
+          "customization/components"
+        ]
+      },
+      {
+        "group": "Deployment",
+        "pages": [
+          "deployment/github-pages",
+          "deployment/building"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Astro-based static site generation",
+    "Content Collections for blog management",
+    "Responsive design with mobile optimization",
+    "Markdown-based blog posts with frontmatter",
+    "Custom components (Nav, BlogCard, Footer)",
+    "GitHub Pages deployment support"
+  ],
+  "publicApiSurface": [
+    "Layout.astro - Main layout wrapper",
+    "BlogCard.astro - Blog post card component",
+    "BlogProse.astro - Blog content renderer",
+    "Nav.astro - Navigation component",
+    "NavLink.astro - Navigation link component",
+    "Footer.astro - Footer component",
+    "FormatedDate.astro - Date formatting component",
+    "Meat.astro - Content wrapper component",
+    "content.config.ts - Blog collection schema",
+    "consts.ts - Site configuration constants"
+  ]
+}
