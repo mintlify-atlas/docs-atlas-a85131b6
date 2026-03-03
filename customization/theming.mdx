@@ -1,0 +1,194 @@
+---
+title: Theming
+description: Customize colors, appearance, and site metadata
+---
+
+## Site Metadata
+
+The site's title and description are defined in `src/consts.ts`. This file exports constants used throughout the application:
+
+```typescript
+// src/consts.ts
+export const SITE_TITLE = "Daksh Sangal"
+export const SITE_DESC = "Daksh Sangal's Personal Space On The Internet"
+```
+
+These constants are imported in components like the `Meat.astro` component (used for meta tags) and can be referenced anywhere in your site:
+
+```typescript
+import { SITE_TITLE, SITE_DESC } from '../consts';
+```
+
+### Customizing Site Metadata
+
+To change your site's title and description:
+
+1. Open `src/consts.ts`
+2. Modify the exported values:
+
+```typescript
+export const SITE_TITLE = "Your Name"
+export const SITE_DESC = "Your custom description here"
+```
+
+## Color Theming
+
+The site uses CSS custom properties (CSS variables) for consistent theming across all pages. These are defined in `src/styles/globals.css`:
+
+```css
+:root {
+    --background: #1C1C1C;
+    --primary-text: #F5E8D8;
+    --accent-1: #FF6F61;
+    --accent-2: #DAA520;
+    --hover: #FF4500;
+}
+```
+
+### Color Variables Explained
+
+- **`--background`**: Main background color for the entire site
+- **`--primary-text`**: Default text color used throughout
+- **`--accent-1`**: Primary accent color (used for links, site title)
+- **`--accent-2`**: Secondary accent color
+- **`--hover`**: Color for link hover states
+
+### Changing Colors
+
+To customize your site's color scheme:
+
+1. Open `src/styles/globals.css`
+2. Modify the values in the `:root` selector:
+
+```css
+:root {
+    --background: #0F172A;      /* Dark blue background */
+    --primary-text: #E2E8F0;    /* Light gray text */
+    --accent-1: #3B82F6;        /* Blue accent */
+    --accent-2: #8B5CF6;        /* Purple accent */
+    --hover: #2563EB;           /* Darker blue hover */
+}
+```
+
+### How Colors Are Used
+
+These CSS variables are referenced throughout the site's components:
+
+```css
+/* In globals.css */
+body {
+    background-color: var(--background);
+    color: var(--primary-text);
+}
+
+a {
+    color: var(--accent-1);
+}
+
+a:hover {
+    color: var(--hover); 
+}
+```
+
+```css
+/* In Nav.astro */
+h1 a {
+    color: var(--accent-1);
+    text-decoration: none;
+}
+```
+
+```css
+/* In BlogCard.astro */
+.date {
+    color: var(--primary-text);
+}
+```
+
+## Typography
+
+The site uses the "Cardo" font family, loaded via `@font-face` declarations in `globals.css`:
+
+```css
+@font-face {
+    font-family: "Cardo";
+    src: url("/me/fonts/Cardo/Cardo-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Cardo";
+    font-weight: 700;
+    src: url("/me/fonts/Cardo/Cardo-Bold.ttf");
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: "Cardo";
+}
+```
+
+### Using a Different Font
+
+To use a different font:
+
+1. Add your font files to `public/fonts/YourFont/`
+2. Update the `@font-face` declarations in `globals.css`:
+
+```css
+@font-face {
+    font-family: "YourFont";
+    src: url("/me/fonts/YourFont/YourFont-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+    font-style: normal;
+}
+
+body {
+    font-family: "YourFont";
+}
+```
+
+Alternatively, use a web font service like Google Fonts:
+
+```html
+<!-- In Meat.astro or Layout.astro <head> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+```
+
+```css
+/* In globals.css */
+body {
+    font-family: "Inter", sans-serif;
+}
+```
+
+## Global Styles
+
+Additional global styles in `globals.css` include:
+
+```css
+html {
+    height: 100%;
+}
+
+body {
+    font-family: "Cardo";
+    background-color: var(--background);
+    color: var(--primary-text);
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+```
+
+You can modify these or add new global styles to affect the entire site's appearance.

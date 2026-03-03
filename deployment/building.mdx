@@ -1,0 +1,158 @@
+---
+title: 'Building the Site'
+description: 'Build and preview your Astro site locally'
+---
+
+Learn how to build your Astro site for production and preview the build locally.
+
+## Build Command
+
+To build the site for production, run:
+
+```bash
+npm run build
+```
+
+This executes the `astro build` command defined in `package.json`:
+
+```json
+{
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  }
+}
+```
+
+## Build Output
+
+The build process generates a static site in the `dist/` directory:
+
+```
+dist/
+├── _astro/          # Optimized CSS and JS assets
+├── index.html       # Homepage
+└── [pages]/         # Additional pages
+```
+
+All files are optimized and ready for deployment to any static hosting provider.
+
+## Preview the Build
+
+After building, preview the production build locally:
+
+```bash
+npm run preview
+```
+
+This starts a local server serving the contents of the `dist/` directory. The preview server:
+
+- Shows exactly what will be deployed
+- Runs on `http://localhost:4321` by default
+- Includes the `/me` base path configured in `astro.config.mjs`
+
+<Note>
+  The preview server is not designed for production use. It's only for testing the build locally before deployment.
+</Note>
+
+## Build Optimization Tips
+
+### Asset Optimization
+
+Astro automatically optimizes your build:
+
+- **JavaScript**: Minified and bundled
+- **CSS**: Minified and scoped to components
+- **Images**: Can be optimized using Astro's Image component
+- **HTML**: Minified with whitespace removed
+
+### Build Performance
+
+For faster builds:
+
+1. Use Astro's partial hydration to minimize JavaScript
+2. Leverage static rendering for pages that don't need dynamic content
+3. Optimize images before adding them to the project
+4. Keep dependencies minimal
+
+## Static Site Output
+
+The site is configured for static output (default for Astro), which means:
+
+- All pages are pre-rendered at build time
+- No server runtime required
+- Can be deployed to any static host (GitHub Pages, Netlify, Vercel, etc.)
+- Maximum performance and security
+
+## Build Scripts Explained
+
+### Development
+
+```bash
+npm run dev
+```
+
+Starts the Astro development server with hot module reloading at `http://localhost:4321/me`.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+Creates an optimized production build in the `dist/` directory.
+
+### Preview Production
+
+```bash
+npm run preview
+```
+
+Serves the production build locally for testing before deployment.
+
+### Direct Astro CLI
+
+```bash
+npm run astro
+```
+
+Access the Astro CLI directly for advanced commands:
+
+```bash
+npm run astro -- --help
+npm run astro add [integration]
+```
+
+## Troubleshooting Builds
+
+### Build Fails
+
+1. Clear the cache and rebuild:
+   ```bash
+   rm -rf dist node_modules/.astro
+   npm run build
+   ```
+
+2. Check for TypeScript errors or missing dependencies
+
+### Preview Shows 404 Errors
+
+Ensure all internal links include the `/me` base path:
+
+```astro
+<!-- Correct -->
+<a href="/me/">Home</a>
+<a href="/me/about">About</a>
+
+<!-- Incorrect -->
+<a href="/">Home</a>
+<a href="/about">About</a>
+```
+
+Or use Astro's built-in helpers to automatically handle the base path:
+
+```astro
+<a href={new URL('/', Astro.site).pathname}>Home</a>
+```

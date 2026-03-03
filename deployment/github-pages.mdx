@@ -1,0 +1,109 @@
+---
+title: 'Deploying to GitHub Pages'
+description: 'Deploy your Astro site to GitHub Pages using GitHub Actions'
+---
+
+This site is configured to deploy to GitHub Pages at `https://qu-ack.github.io/me`.
+
+## Site Configuration
+
+The Astro configuration in `astro.config.mjs` includes the necessary settings for GitHub Pages deployment:
+
+```js
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://qu-ack.github.io',
+  base: '/me'
+});
+```
+
+- **site**: Your GitHub Pages URL (without the repository path)
+- **base**: The repository name, used as the base path for all routes
+
+## GitHub Pages Setup
+
+<Steps>
+  <Step title="Enable GitHub Pages">
+    1. Go to your repository on GitHub
+    2. Navigate to **Settings** > **Pages**
+    3. Under **Source**, select **GitHub Actions**
+  </Step>
+
+  <Step title="Configure the Workflow">
+    The repository includes a GitHub Actions workflow at `.github/workflows/deploy.yml` that automatically builds and deploys the site.
+
+    The workflow triggers on:
+    - Every push to the `main` branch
+    - Manual dispatch from the Actions tab
+  </Step>
+
+  <Step title="Verify Deployment">
+    After pushing to `main`, check the **Actions** tab to monitor the deployment progress.
+
+    Once complete, your site will be live at `https://qu-ack.github.io/me`
+  </Step>
+</Steps>
+
+## GitHub Actions Workflow
+
+The deployment workflow consists of two jobs:
+
+### Build Job
+
+Uses the official Astro action to install dependencies, build the site, and upload artifacts:
+
+```yaml
+build:
+  runs-on: ubuntu-latest
+  steps:
+    - name: Checkout your repository using git
+      uses: actions/checkout@v5
+    - name: Install, build, and upload your site
+      uses: withastro/action@v5
+```
+
+### Deploy Job
+
+Deploys the built site to GitHub Pages:
+
+```yaml
+deploy:
+  needs: build
+  runs-on: ubuntu-latest
+  environment:
+    name: github-pages
+    url: ${{ steps.deployment.outputs.page_url }}
+  steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
+```
+
+## Required Permissions
+
+The workflow requires these permissions (already configured):
+
+```yaml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+```
+
+## Build Configuration
+
+The workflow uses:
+- **Build command**: `astro build` (npm script)
+- **Output directory**: `dist/`
+- **Node version**: 22 (default)
+- **Package manager**: Auto-detected from lockfile
+
+## Manual Deployment
+
+You can trigger a deployment manually:
+
+1. Go to the **Actions** tab on GitHub
+2. Select the "Deploy to GitHub Pages" workflow
+3. Click **Run workflow**
+4. Select the `main` branch and click **Run workflow**

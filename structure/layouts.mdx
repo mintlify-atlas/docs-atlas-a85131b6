@@ -1,0 +1,149 @@
+---
+title: Layouts
+description: Documentation for layout components
+---
+
+# Layouts
+
+Layouts in Astro are components that wrap pages to provide consistent structure and styling.
+
+## Layout.astro
+
+The main layout component that provides the base HTML structure for all pages.
+
+**Location:** `src/layouts/Layout.astro`
+
+### Purpose
+
+`Layout.astro` serves as the foundational template for the entire website. It:
+
+- Defines the base HTML structure (`<html>`, `<head>`, `<body>`)
+- Includes the `Meat` component for meta tags and SEO
+- Renders the navigation header via `Nav` component
+- Provides a slot for page-specific content
+- Includes the footer via `Footer` component
+- Applies base styling for the app container
+
+### Structure
+
+```astro
+---
+import Meat from "../components/Meat.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Meat
+      title="Daksh Sangal"
+      description="Oh my! You are going to read what I really think."
+    />
+  </head>
+  <body>
+    <div class="app">
+      <Nav />
+      <slot />
+      <Footer/>
+    </div>
+  </body>
+</html>
+
+<style>
+  .app{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+  }
+</style>
+```
+
+### How It Works
+
+1. **Meta Tags:** The `<Meat>` component in the `<head>` handles all meta tags, SEO, and social media metadata
+2. **Navigation:** The `<Nav>` component renders the header with site title and navigation links
+3. **Content Slot:** The `<slot />` is where page-specific content gets inserted
+4. **Footer:** The `<Footer>` component renders the copyright notice
+5. **Styling:** The `.app` class creates a flexbox layout that centers content vertically
+
+### Usage in Pages
+
+Every page wraps its content in the `Layout` component:
+
+```astro
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <main>
+    <!-- Your page content goes here -->
+  </main>
+</Layout>
+```
+
+### Example: Homepage
+
+**File:** `src/pages/index.astro`
+
+```astro
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import POTD from "../assets/potd.jpeg";
+---
+
+<Layout>
+  <main>
+    <h1>Namaste 🙏, I'm Daksh</h1>
+    <p>
+      <strong>Context About Me: </strong> I am 20 years old and an engineering
+      student.
+    </p>
+    <p>A picture for you.</p>
+    <div class="image-container">
+      <Image src={POTD} alt="potd" class="potd" />
+    </div>
+  </main>
+</Layout>
+```
+
+### Example: About Page
+
+**File:** `src/pages/about.astro`
+
+```astro
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <main>
+    <h1>What's the purpose of this website?</h1>
+    <p>
+      I had the urge of making a blog for a long time...
+    </p>
+  </main>
+</Layout>
+```
+
+### Styling Philosophy
+
+The layout uses a centered flexbox design:
+
+- **Vertical flexbox:** Content flows from top to bottom
+- **Centered alignment:** All content is horizontally centered
+- **100% height:** Takes up full viewport height
+- **Component-level styling:** Individual pages add their own specific styles
+
+### Global Styles
+
+Global CSS is imported through the `Meat.astro` component:
+
+```astro
+import '../styles/globals.css';
+```
+
+This ensures consistent typography, colors, and base styles across all pages.

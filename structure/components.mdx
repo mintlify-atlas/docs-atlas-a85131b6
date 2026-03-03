@@ -1,0 +1,336 @@
+---
+title: Components
+description: Documentation for all Astro components in the project
+---
+
+# Components
+
+This page documents all reusable Astro components in `src/components/`.
+
+## BlogCard.astro
+
+Displays a blog post card with title and publication date.
+
+**Location:** `src/components/BlogCard.astro`
+
+### Props
+
+```typescript
+type Props = { 
+  blog_data: InferEntrySchema<"blog"> 
+};
+```
+
+### Usage
+
+```astro
+import BlogCard from "../../components/BlogCard.astro";
+
+<BlogCard blog_data={post.data} />
+```
+
+### Implementation
+
+```astro
+---
+import { Image } from "astro:assets";
+import type { InferEntrySchema } from "astro:content";
+type Props = { blog_data: InferEntrySchema<"blog"> };
+import FormatedDate from "./FormatedDate.astro";
+const { blog_data } = Astro.props;
+---
+
+<div class="blog-card">
+    <h1 class="blog_title">{blog_data.title}</h1>
+    <div class="date"><FormatedDate date={blog_data.publishedAt} /></div>
+</div>
+```
+
+**Renders:** A card with the blog title and formatted publication date.
+
+---
+
+## BlogProse.astro
+
+Displays blog post metadata including title, dates, tags, and hero image.
+
+**Location:** `src/components/BlogProse.astro`
+
+### Props
+
+```typescript
+type Props = { 
+  prose_data: InferEntrySchema<"blog"> 
+};
+```
+
+### Usage
+
+```astro
+import BlogProse from "../../components/BlogProse.astro";
+
+<BlogProse prose_data={post.data} />
+```
+
+### Implementation
+
+```astro
+---
+import type { InferEntrySchema } from "astro:content";
+import FormatedDate from "./FormatedDate.astro";
+import { Image } from "astro:assets";
+
+type Props = { prose_data: InferEntrySchema<"blog"> };
+const { prose_data } = Astro.props;
+---
+
+<div class="prose-cont">
+    <h1>{prose_data.title}</h1>
+    <div class="formated-date">
+        <FormatedDate date={prose_data.publishedAt} />
+    </div>
+    {prose_data.updatedAt && (
+        <div class="formated-date">
+            <span class="updated_at">Updated At: </span>
+            <FormatedDate date={prose_data.updatedAt} />
+        </div>
+    )}
+    <ul class="tags">
+        {prose_data.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+    {prose_data.heroImage && (
+        <div class="image-cont">
+            <Image
+                src={prose_data.heroImage}
+                alt={"hero image"}
+                class="hero-image"
+            />
+        </div>
+    )}
+</div>
+```
+
+**Renders:** Blog metadata header with title, dates, tags, and optional hero image.
+
+---
+
+## Nav.astro
+
+Main navigation header with site title, internal links, and social media links.
+
+**Location:** `src/components/Nav.astro`
+
+### Props
+
+No props required.
+
+### Usage
+
+```astro
+import Nav from "../components/Nav.astro";
+
+<Nav />
+```
+
+### Implementation
+
+```astro
+---
+import NavLink from "./NavLink.astro";
+---
+
+<header>
+    <nav>
+        <h1 id="title"><a href="/me">दक्ष संगल</a></h1>
+        <hr />
+        <br />
+        <div class="links">
+            <div class="internal-links">
+                <NavLink href="/me/blog">Blog</NavLink>
+                <NavLink href="/me/about">About</NavLink>
+            </div>
+            <div class="social-links">
+                <!-- Email, LinkedIn, X/Twitter, GitHub links -->
+            </div>
+        </div>
+    </nav>
+</header>
+```
+
+**Renders:** Navigation header with:
+- Site title in Hindi (दक्ष संगल)
+- Internal navigation links (Blog, About)
+- Social media icons (Email, LinkedIn, X, GitHub)
+
+---
+
+## NavLink.astro
+
+Navigation link component with active state detection.
+
+**Location:** `src/components/NavLink.astro`
+
+### Props
+
+```typescript
+type Props = HTMLAttributes<'a'>;
+// Accepts all standard anchor tag attributes
+```
+
+### Usage
+
+```astro
+import NavLink from "./NavLink.astro";
+
+<NavLink href="/me/blog">Blog</NavLink>
+<NavLink href="/me/about">About</NavLink>
+```
+
+### Implementation
+
+```astro
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<'a'>;
+
+const {href, class: className, ...props} = Astro.props;
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
+const subpath = pathname.match(/[^\/]+/g);
+const isActive = href == pathname || href === '/' + (subpath?.[0] || '');
+---
+
+<a href={href} class:list={[className, {active: isActive}]} {...props}>
+    <slot></slot>
+</a>
+```
+
+**Features:**
+- Automatically detects if the current page matches the link
+- Applies `.active` class to active links (bold and underlined)
+
+---
+
+## Footer.astro
+
+Site footer with copyright notice.
+
+**Location:** `src/components/Footer.astro`
+
+### Props
+
+No props required.
+
+### Usage
+
+```astro
+import Footer from "../components/Footer.astro";
+
+<Footer />
+```
+
+### Implementation
+
+```astro
+---
+const date = new Date();
+---
+
+<footer>
+    <hr />
+    <p>&copy; {date.getFullYear()} Daksh Sangal, All Rights Reserved.</p>
+</footer>
+```
+
+**Renders:** Copyright notice with current year.
+
+---
+
+## FormatedDate.astro
+
+Formats dates in a consistent, human-readable format.
+
+**Location:** `src/components/FormatedDate.astro`
+
+### Props
+
+```typescript
+interface Props {
+  date: Date;
+}
+```
+
+### Usage
+
+```astro
+import FormatedDate from "./FormatedDate.astro";
+
+<FormatedDate date={blog_data.publishedAt} />
+```
+
+### Implementation
+
+```astro
+---
+interface Props {
+  date: Date;
+}
+
+const { date } = Astro.props;
+---
+
+<time datetime={date.toISOString()}>
+  {date.toLocaleDateString('en-us', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })}
+</time>
+```
+
+**Output:** Displays dates like "Mar 3, 2026" with proper semantic `<time>` element.
+
+---
+
+## Meat.astro
+
+Meta tags component for SEO and social media.
+
+**Location:** `src/components/Meat.astro`
+
+### Props
+
+```typescript
+interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+}
+```
+
+### Usage
+
+```astro
+import Meat from "../components/Meat.astro";
+
+<Meat
+  title="Daksh Sangal"
+  description="Oh my! You are going to read what I really think."
+/>
+```
+
+### Implementation
+
+Generates:
+- Standard meta tags (charset, viewport, generator)
+- SEO meta tags (title, description, canonical URL)
+- Open Graph tags for Facebook
+- Twitter Card tags
+- Favicon and sitemap links
+- Font preloads for Cardo font
+- RSS feed link
+
+**Features:**
+- Falls back to default image if none provided
+- Generates proper canonical URLs
+- Includes font preloading for performance

@@ -1,0 +1,95 @@
+---
+title: Project Structure Overview
+description: High-level overview of Daksh Sangal's personal website structure
+---
+
+# Project Structure Overview
+
+This documentation covers the structure of Daksh Sangal's personal website built with Astro.
+
+## Directory Tree
+
+The project follows Astro's conventional structure:
+
+```
+source/
+├── src/
+│   ├── assets/          # Static images and media files
+│   ├── components/      # Reusable Astro components
+│   ├── content/         # Content collections (blog posts)
+│   │   └── blog/        # Markdown blog posts
+│   ├── layouts/         # Layout components
+│   ├── pages/           # File-based routing pages
+│   │   └── blog/        # Blog-related pages
+│   └── styles/          # Global CSS styles
+├── public/              # Static assets served as-is
+│   ├── fonts/           # Custom fonts (Cardo)
+│   └── favicon.ico      # Site favicon
+├── astro.config.mjs     # Astro configuration
+├── package.json         # Project dependencies
+└── tsconfig.json        # TypeScript configuration
+```
+
+## File-Based Routing
+
+Astro uses file-based routing where files in `src/pages/` automatically become routes:
+
+- `src/pages/index.astro` → `/me/`
+- `src/pages/about.astro` → `/me/about`
+- `src/pages/blog/index.astro` → `/me/blog`
+- `src/pages/blog/[...slug].astro` → `/me/blog/:slug` (dynamic route)
+
+The base URL is configured as `/me/` in the Astro config.
+
+## Content Collections
+
+The project uses Astro's Content Collections API for managing blog posts. This is configured in `src/content.config.ts`:
+
+```typescript
+import { z, defineCollection } from "astro:content"
+import { glob } from "astro/loaders"
+
+const blog = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+    schema: ({ image }) => z.object({
+        title: z.string(),
+        publishedAt: z.coerce.date(),
+        updatedAt: z.coerce.date().optional(),
+        tags: z.array(z.string()).default(["others"]),
+        unlisted: z.boolean(),
+        slug: z.string().optional(),
+        heroImage: z.optional(image()),
+    })
+})
+
+export const collections = { blog };
+```
+
+### Blog Collection Schema
+
+Each blog post must include:
+
+- **title** (string): The blog post title
+- **publishedAt** (date): Publication date
+- **updatedAt** (date, optional): Last update date
+- **tags** (array): Post tags, defaults to `["others"]`
+- **unlisted** (boolean): Whether to hide from listing
+- **slug** (string, optional): Custom URL slug
+- **heroImage** (image, optional): Hero/featured image
+
+## Key Directories
+
+### src/components/
+Reusable Astro components for building the UI. Includes navigation, blog cards, footer, and date formatting.
+
+### src/layouts/
+Layout components that wrap pages. The main `Layout.astro` provides the base HTML structure with navigation and footer.
+
+### src/pages/
+Page components using file-based routing. Contains the homepage, about page, and blog pages.
+
+### src/content/blog/
+Markdown files for blog posts. Each file's frontmatter must match the schema defined in `content.config.ts`.
+
+### public/
+Static assets served directly without processing. Includes fonts, favicons, and other static files.

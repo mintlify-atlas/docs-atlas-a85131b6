@@ -1,0 +1,446 @@
+---
+title: Components
+description: Create and customize Astro components
+---
+
+## Astro Component Basics
+
+Astro components use the `.astro` file extension and follow a simple structure:
+
+```astro
+---
+// Component Script (frontmatter)
+// Import statements and logic go here
+import { SITE_TITLE } from '../consts';
+
+const greeting = "Hello";
+---
+
+<!-- Component Template -->
+<div>
+    <h1>{greeting}, {SITE_TITLE}!</h1>
+</div>
+
+<style>
+    /* Component Styles (scoped by default) */
+    div {
+        padding: 1rem;
+    }
+</style>
+```
+
+### Component Anatomy
+
+1. **Frontmatter** (`---` fences): TypeScript/JavaScript code
+2. **Template**: HTML with dynamic expressions in `{}`
+3. **Styles**: Scoped CSS (optional)
+
+## Component Props
+
+Components can accept props for reusability. Here's an example from `NavLink.astro`:
+
+```astro
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<'a'>;
+
+const {href, class: className, ...props} = Astro.props;
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
+const subpath = pathname.match(/[^\/]+/g);
+const isActive = href == pathname || href === '/' + (subpath?.[0] || '');
+---
+
+<a href={href} class:list={[className, {active: isActive}]} {...props}>
+    <slot></slot>
+</a>
+```
+
+### Key Concepts
+
+- **Type Safety**: `type Props` defines the component's prop types
+- **Destructuring**: Extract specific props from `Astro.props`
+- **Spread Operator**: `{...props}` passes remaining props to the element
+- **Slots**: `<slot></slot>` renders child content
+
+## Real Example: BlogCard Component
+
+The `BlogCard.astro` component displays blog post information:
+
+```astro
+---
+import { Image } from "astro:assets";
+import type { InferEntrySchema } from "astro:content";
+type Props = { blog_data: InferEntrySchema<"blog"> };
+import Fallback from "../assets/potd.jpeg";
+import FormatedDate from "./FormatedDate.astro";
+
+const { blog_data } = Astro.props;
+---
+
+<div class="blog-card">
+    <h1 class="blog_title">{blog_data.title}</h1>
+    <div class="date"><FormatedDate date={blog_data.publishedAt} /></div>
+</div>
+
+<style>
+    .blog-card {
+        padding: 1em;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .blog-card .blog_title {
+        margin: 0;
+        padding: 0.5em 0;
+    }
+
+    .blog-card .date {
+        padding: 0;
+        margin: 0;
+        color: var(--primary-text);
+    }
+</style>
+```
+
+### Using BlogCard
+
+```astro
+---
+import BlogCard from '../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog');
+---
+
+{posts.map(post => (
+    <BlogCard blog_data={post.data} />
+))}
+```
+
+## Creating a New Component
+
+Let's create a `ProjectCard.astro` component similar to `BlogCard`:
+
+### Step 1: Create the File
+
+Create `src/components/ProjectCard.astro`:
+
+```astro
+---
+type Props = {
+    title: string;
+    description: string;
+    technologies: string[];
+    link?: string;
+};
+
+const { title, description, technologies, link } = Astro.props;
+---
+
+<div class="project-card">
+    <h2 class="project-title">{title}</h2>
+    <p class="project-description">{description}</p>
+    
+    <div class="technologies">
+        {technologies.map(tech => (
+            <span class="tech-tag">{tech}</span>
+        ))}
+    </div>
+    
+    {link && (
+        <a href={link} class="project-link" target="_blank">
+            View Project →
+        </a>
+    )}
+</div>
+
+<style>
+    .project-card {
+        padding: 1.5em;
+        border: 1px solid var(--accent-1);
+        border-radius: 8px;
+        transition: transform 0.2s;
+    }
+    
+    .project-card:hover {
+        transform: translateY(-4px);
+    }
+    
+    .project-title {
+        margin: 0 0 0.5em 0;
+        color: var(--accent-1);
+    }
+    
+    .project-description {
+        color: var(--primary-text);
+        line-height: 1.6;
+    }
+    
+    .technologies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5em;
+        margin: 1em 0;
+    }
+    
+    .tech-tag {
+        background-color: var(--accent-2);
+        color: var(--background);
+        padding: 0.25em 0.75em;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+    
+    .project-link {
+        display: inline-block;
+        margin-top: 1em;
+        color: var(--accent-1);
+        text-decoration: none;
+        font-weight: bold;
+    }
+    
+    .project-link:hover {
+        color: var(--hover);
+    }
+</style>
+```
+
+### Step 2: Use the Component
+
+```astro
+---
+import ProjectCard from '../components/ProjectCard.astro';
+---
+
+<ProjectCard 
+    title="My Awesome Project"
+    description="A full-stack web application built with modern technologies."
+    technologies={['Astro', 'TypeScript', 'React']}
+    link="https://github.com/username/project"
+/>
+```
+
+## Component Slots
+
+Slots allow components to accept child content. The `NavLink` component uses a default slot:
+
+```astro
+<a href={href} class:list={[className, {active: isActive}]} {...props}>
+    <slot></slot>  <!-- Child content goes here -->
+</a>
+```
+
+Usage:
+
+```astro
+<NavLink href="/me/blog">
+    Blog  <!-- This content fills the slot -->
+</NavLink>
+```
+
+### Named Slots
+
+Create a component with multiple content areas:
+
+```astro
+---
+// Card.astro
+---
+<div class="card">
+    <header>
+        <slot name="header" />  <!-- Named slot -->
+    </header>
+    <main>
+        <slot />  <!-- Default slot -->
+    </main>
+    <footer>
+        <slot name="footer" />  <!-- Named slot -->
+    </footer>
+</div>
+```
+
+Usage:
+
+```astro
+<Card>
+    <h2 slot="header">Card Title</h2>
+    <p>Main content goes here</p>
+    <p slot="footer">Footer content</p>
+</Card>
+```
+
+## Importing Other Components
+
+Components can import and use other components, as seen in `BlogCard.astro`:
+
+```astro
+---
+import FormatedDate from "./FormatedDate.astro";
+const { blog_data } = Astro.props;
+---
+
+<div class="blog-card">
+    <h1 class="blog_title">{blog_data.title}</h1>
+    <div class="date">
+        <FormatedDate date={blog_data.publishedAt} />
+    </div>
+</div>
+```
+
+## Using TypeScript with Components
+
+Astro components support TypeScript out of the box:
+
+```astro
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+    title: string;
+    description: string;
+    image?: ImageMetadata;
+}
+
+const { title, description, image } = Astro.props;
+---
+```
+
+## Conditional Rendering
+
+Render content conditionally using JavaScript expressions:
+
+```astro
+---
+const { link, title } = Astro.props;
+---
+
+{link ? (
+    <a href={link}>{title}</a>
+) : (
+    <span>{title}</span>
+)}
+
+<!-- Or using && operator -->
+{link && <a href={link}>View More</a>}
+```
+
+## Mapping Over Arrays
+
+Render lists of items:
+
+```astro
+---
+const technologies = ['React', 'TypeScript', 'Astro'];
+---
+
+<ul>
+    {technologies.map(tech => (
+        <li>{tech}</li>
+    ))}
+</ul>
+```
+
+## Scoped Styles
+
+Styles in Astro components are scoped by default:
+
+```astro
+<div class="container">
+    <p>This text is styled</p>
+</div>
+
+<style>
+    /* Only affects this component */
+    .container {
+        padding: 1rem;
+    }
+    
+    p {
+        color: var(--primary-text);
+    }
+</style>
+```
+
+### Global Styles
+
+To apply styles globally, use the `:global()` selector:
+
+```astro
+<style>
+    :global(body) {
+        font-size: 16px;
+    }
+</style>
+```
+
+## Using CSS Variables
+
+Components can reference global CSS variables defined in `globals.css`:
+
+```css
+/* From globals.css:1-7 */
+:root {
+    --background: #1C1C1C;
+    --primary-text: #F5E8D8;
+    --accent-1: #FF6F61;
+    --accent-2: #DAA520;
+    --hover: #FF4500;
+}
+```
+
+Use them in component styles:
+
+```astro
+<style>
+    .card {
+        background-color: var(--background);
+        color: var(--primary-text);
+        border: 1px solid var(--accent-1);
+    }
+    
+    .card:hover {
+        border-color: var(--hover);
+    }
+</style>
+```
+
+## Best Practices
+
+1. **Keep Components Small**: Focus on single responsibility
+2. **Use Props for Reusability**: Make components flexible with props
+3. **Type Your Props**: Use TypeScript for better developer experience
+4. **Leverage Slots**: Allow consumers to customize content
+5. **Scoped Styles**: Keep styles close to components
+6. **Use CSS Variables**: Reference global theme values
+7. **Component Naming**: Use PascalCase for component files (e.g., `BlogCard.astro`)
+
+## Advanced: Dynamic Class Names
+
+The `NavLink` component uses `class:list` for conditional classes:
+
+```astro
+<a href={href} class:list={[className, {active: isActive}]} {...props}>
+    <slot></slot>
+</a>
+```
+
+This applies the `active` class only when `isActive` is true:
+
+```astro
+---
+const isPrimary = true;
+const isLarge = false;
+---
+
+<button class:list={[
+    'btn',
+    { primary: isPrimary },
+    { large: isLarge }
+]}>
+    Click Me
+</button>
+
+<!-- Renders: <button class="btn primary"> -->
+```

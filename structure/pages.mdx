@@ -1,0 +1,317 @@
+---
+title: Pages
+description: Documentation for all page routes and file-based routing
+---
+
+# Pages
+
+This documentation covers all pages in `src/pages/` and how Astro's file-based routing works.
+
+## File-Based Routing
+
+Astro automatically creates routes based on files in the `src/pages/` directory:
+
+| File | Route | Description |
+|------|-------|-------------|
+| `index.astro` | `/me/` | Homepage |
+| `about.astro` | `/me/about` | About page |
+| `blog/index.astro` | `/me/blog` | Blog listing |
+| `blog/[...slug].astro` | `/me/blog/:slug` | Individual blog posts |
+
+---
+
+## index.astro
+
+The homepage introducing Daksh.
+
+**Location:** `src/pages/index.astro`  
+**Route:** `/me/`
+
+### Code
+
+```astro
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import POTD from "../assets/potd.jpeg";
+---
+
+<Layout>
+  <main>
+    <h1>Namaste 🙏, I'm Daksh</h1>
+    <p>
+      <strong>Context About Me: </strong> I am 20 years old and an engineering
+      student.
+    </p>
+    <p>A picture for you.</p>
+    <div class="image-container">
+      <Image src={POTD} alt="potd" class="potd" />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    margin: 2em 0;
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 1rem;
+  }
+
+  .image-container {
+    width: 100%;
+    height: 20em;
+    overflow: hidden;
+  }
+
+  .potd {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 768px) {
+    main {
+      width: 90%;
+      margin: 2em auto;
+    }
+    
+    .image-container {
+      height: 15em;
+    }
+  }
+</style>
+```
+
+### Features
+
+- Greeting in Hindi ("Namaste")
+- Brief introduction
+- Featured image using Astro's optimized `Image` component
+- Responsive design (50% width on desktop, 90% on mobile)
+
+---
+
+## about.astro
+
+Page explaining the purpose of the website.
+
+**Location:** `src/pages/about.astro`  
+**Route:** `/me/about`
+
+### Code
+
+```astro
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <main>
+    <h1>What's the purpose of this website?</h1>
+    <p>
+      I had the urge of making a blog for a long time. I like reading
+      blogs, blogs seem real and beautiful for some reason to me. Writing
+      in General I think is a really beautiful art...
+    </p>
+    <p>
+      whatever it may be, this website was necessary not for you or
+      anyone, but for me. I will try to constantly write whatever things I
+      find interesting, beautiful, boring, weird etc. etc. here...
+    </p>
+  </main>
+</Layout>
+
+<style>
+  main h1 {
+    color: var(--accent-1);
+  }
+  main {
+    flex: 1;
+    margin: 2em 0;
+    width: 50%;
+    font-size: 1.1em;
+  }
+
+  @media (max-width: 768px) {
+    main {
+      width: 90%;
+      margin: 2em auto;
+    }
+  }
+</style>
+```
+
+### Features
+
+- Personal reflection on writing and blogging
+- Simple text-based content
+- Responsive width (50% desktop, 90% mobile)
+- Accent color for heading
+
+---
+
+## blog/index.astro
+
+Blog listing page showing all published posts.
+
+**Location:** `src/pages/blog/index.astro`  
+**Route:** `/me/blog`
+
+### Code
+
+```astro
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import BlogCard from "../../components/BlogCard.astro";
+
+type Blog = CollectionEntry<"blog">;
+const allBlogPosts = (
+    await getCollection("blog", ({ data }) => {
+        return data.unlisted == false;
+    })
+).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+---
+
+<Layout>
+  <ol>
+    {
+      allBlogPosts.map((blog: Blog, index: number) => {
+        return (
+          <li>
+            <span class="num">{index + 1}.</span>
+            <a href={`/me/blog/${blog.id}`}>
+              <BlogCard blog_data={blog.data} />
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+</Layout>
+```
+
+### How It Works
+
+1. **Fetch Posts:** Uses `getCollection()` to fetch all blog posts where `unlisted == false`
+2. **Sort Posts:** Sorts posts by `publishedAt` date in descending order (newest first)
+3. **Render List:** Maps over posts to create numbered list items
+4. **Link to Posts:** Each item links to `/me/blog/{blog.id}`
+5. **Display Card:** Uses `BlogCard` component to show title and date
+
+### Features
+
+- Numbered list with custom counter styling
+- Filters out unlisted posts
+- Chronological sorting (newest first)
+- Responsive width (50% desktop, 90% mobile)
+
+---
+
+## blog/[...slug].astro
+
+Dynamic route for individual blog posts.
+
+**Location:** `src/pages/blog/[...slug].astro`  
+**Route:** `/me/blog/:slug` (e.g., `/me/blog/my-first-post`)
+
+### Code
+
+```astro
+---
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import BlogProse from "../../components/BlogProse.astro";
+
+export async function getStaticPaths() {
+    const posts: CollectionEntry<"blog">[] = await getCollection("blog");
+    return posts.map((post) => {
+        return {
+            params: { slug: post.id },
+            props: post,
+        };
+    });
+}
+type Props = CollectionEntry<"blog">;
+
+const post = Astro.props;
+const { Content } = await render(post);
+---
+
+<Layout>
+    <BlogProse prose_data={post.data} />
+    <div class="blog-content">
+        <Content />
+    </div>
+</Layout>
+```
+
+### How It Works
+
+1. **getStaticPaths():** Pre-renders all blog posts at build time
+   - Fetches all posts from the `blog` collection
+   - Creates a route for each post using `post.id` as the slug
+   - Passes the post data as props
+
+2. **Rendering:**
+   - Uses `render()` to convert markdown to HTML
+   - Displays metadata via `BlogProse` component
+   - Renders markdown content in `.blog-content` div
+
+### Features
+
+- **Static Generation:** All blog posts are pre-rendered at build time
+- **Catch-all Route:** `[...slug]` handles any path after `/me/blog/`
+- **Type Safety:** Uses TypeScript types from content collections
+- **Styled Content:** Global styles for headings, paragraphs, lists, and tables
+
+### Styling
+
+```css
+.blog-content {
+  width: 50%;
+}
+
+.blog-content h1,
+.blog-content h2,
+.blog-content h3 {
+  color: var(--accent-1);
+}
+
+p {
+  font-size: 1.3em;
+}
+
+@media (max-width: 768px) {
+  .blog-content {
+    width: 90%;
+    margin: 0 auto;
+  }
+  p {
+    font-size: 1.1em;
+  }
+}
+```
+
+---
+
+## Routing Summary
+
+### Static Routes
+
+- `/me/` - Homepage
+- `/me/about` - About page
+- `/me/blog` - Blog listing
+
+### Dynamic Routes
+
+- `/me/blog/[...slug]` - Individual blog posts (generated at build time)
+
+### Base URL
+
+All routes are prefixed with `/me/` as configured in `astro.config.mjs`.

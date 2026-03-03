@@ -1,0 +1,252 @@
+---
+title: Blog Posts
+description: Learn how to create and manage blog posts in Daksh Sangal's personal website
+---
+
+## Overview
+
+Blog posts are managed using Astro's content collections. Each post is a Markdown file with frontmatter metadata stored in `src/content/blog/`.
+
+## Creating a New Blog Post
+
+<Steps>
+  <Step title="Create a new Markdown file">
+    Create a new `.md` file in `src/content/blog/` with a descriptive filename:
+    
+    ```bash
+    touch src/content/blog/my-new-post.md
+    ```
+  </Step>
+
+  <Step title="Add frontmatter metadata">
+    Start your file with YAML frontmatter containing required fields:
+    
+    ```yaml
+    ---
+    title: Your Post Title
+    publishedAt: 2025-02-16
+    tags:
+      - Programming
+      - Clean Code
+    unlisted: false
+    ---
+    ```
+  </Step>
+
+  <Step title="Write your content">
+    Add your Markdown content below the frontmatter. The site supports standard Markdown syntax including headings, lists, code blocks, images, and more.
+  </Step>
+</Steps>
+
+## Frontmatter Schema
+
+All blog posts must include the following frontmatter fields:
+
+<ParamField path="title" type="string" required>
+  The title of your blog post. Displayed in the post header and blog listing.
+</ParamField>
+
+<ParamField path="publishedAt" type="date" required>
+  Publication date in `YYYY-MM-DD` format. Automatically coerced to a Date object.
+  
+  Example: `2025-02-16`
+</ParamField>
+
+<ParamField path="updatedAt" type="date">
+  Last update date in `YYYY-MM-DD` format. Shows "Updated At" label when present.
+  
+  Example: `2025-02-16`
+</ParamField>
+
+<ParamField path="tags" type="array" default='["others"]'>
+  Array of tag strings. Defaults to `["others"]` if not specified. Tags are displayed as styled badges below the post title.
+  
+  Example:
+  ```yaml
+  tags:
+    - Programming
+    - Clean Code
+  ```
+</ParamField>
+
+<ParamField path="unlisted" type="boolean" required>
+  Controls post visibility. Set to `true` to hide from blog listing, `false` to show publicly.
+</ParamField>
+
+<ParamField path="slug" type="string">
+  Custom URL slug for the post. If not provided, the filename is used.
+  
+  Example: `art-of-clean-code`
+</ParamField>
+
+<ParamField path="heroImage" type="image">
+  Path to hero image displayed at the top of the post. Use relative path from the blog file.
+  
+  Example: `'../../assets/potd.jpeg'`
+</ParamField>
+
+## Real Example
+
+Here's a complete example from `src/content/blog/test-blog.md`:
+
+```markdown
+---
+title: The Art of Clean Code
+publishedAt: 2025-02-16 
+updatedAt: 2025-02-16
+tags:
+    - Programming
+    - Clean Code
+unlisted: false
+slug: art-of-clean-code
+heroImage: '../../assets/potd.jpeg'
+---
+
+# The Art Of Clean Code
+
+Cillum aliquip non proident ut labore irure ipsum commodo Lorem duis sunt in eiusmod proident.
+
+## Why Clean Code Matters
+
+Culpa velit irure ad sit veniam amet dolore in sint sunt.
+
+### The Three Pillars
+
+1. **Readability** — Code is read far more than it is written.
+2. **Simplicity** — Do one thing, and do it well.
+3. **Consistency** — Follow conventions religiously.
+```
+
+## Supported Markdown Syntax
+
+The blog supports full Markdown syntax:
+
+### Text Formatting
+
+- **Bold text** using `**bold**`
+- *Italic text* using `*italic*`
+- ***Bold and italic*** using `***bold and italic***`
+- ~~Strikethrough~~ using `~~strikethrough~~`
+- `Inline code` using backticks
+
+### Headings
+
+```markdown
+# Heading 1
+## Heading 2
+### Heading 3
+```
+
+### Lists
+
+**Unordered lists:**
+```markdown
+- Item one
+- Item two
+- Item three
+```
+
+**Ordered lists:**
+```markdown
+1. First item
+2. Second item
+3. Third item
+```
+
+**Nested lists:**
+```markdown
+- Functions
+  - Should do one thing
+  - Should be small
+  - Should have descriptive names
+```
+
+### Code Blocks
+
+Supports syntax highlighting with language specification:
+
+````markdown
+```javascript
+function calculateTriangleArea(base, height) {
+  const HALF = 0.5;
+  return base * height * HALF;
+}
+```
+````
+
+### Blockquotes
+
+```markdown
+> "Any fool can write code that a computer can understand."
+> — Martin Fowler
+```
+
+### Tables
+
+```markdown
+| Principle  | Bad Example | Good Example            |
+|------------|-------------|-------------------------|
+| Naming     | `int d;`    | `int daysSinceCreation;`|
+| Function   | 200-line fn | Single-responsibility   |
+```
+
+### Links
+
+```markdown
+[Link text](https://example.com)
+```
+
+### Horizontal Rules
+
+```markdown
+---
+```
+
+## Image Handling
+
+### Hero Images
+
+Hero images are displayed at the top of blog posts using the `heroImage` frontmatter field:
+
+```yaml
+---
+heroImage: '../../assets/potd.jpeg'
+---
+```
+
+The image is:
+- Processed through Astro's Image component for optimization
+- Displayed at 300px height (200px on mobile)
+- Set to `object-fit: cover` for proper cropping
+- Full width of the content container
+
+### Inline Images
+
+Use standard Markdown syntax for inline images:
+
+```markdown
+![image description](../../assets/potd.jpeg)
+```
+
+Images are:
+- Automatically sized to `max-width: 100%` via global styles
+- Height set to `auto` to maintain aspect ratio
+- Responsive across all device sizes
+
+## File Organization
+
+All blog posts must be placed in:
+
+```
+src/content/blog/
+```
+
+The content collection loader uses this pattern:
+```typescript
+loader: glob({ pattern: "**/*.md", base: "./src/content/blog" })
+```
+
+This means:
+- All `.md` files in the blog directory are automatically detected
+- Subdirectories are supported
+- Files are processed on build and in dev mode

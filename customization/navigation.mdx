@@ -1,0 +1,251 @@
+---
+title: Navigation
+description: Customize site navigation and menu structure
+---
+
+## Navigation Overview
+
+The site's navigation is managed by two components:
+- **`Nav.astro`**: The main navigation component containing the header, title, and links
+- **`NavLink.astro`**: A reusable component for individual navigation links with active state detection
+
+## Nav Component Structure
+
+The `Nav.astro` component (located in `src/components/Nav.astro`) creates the site header with internal navigation links and social media icons:
+
+```astro
+---
+import NavLink from "./NavLink.astro";
+---
+
+<header>
+    <nav>
+        <h1 id="title"><a href="/me">दक्ष संगल</a></h1>
+        <hr />
+        <br />
+        <div class="links">
+            <div class="internal-links">
+                <NavLink href="/me/blog">Blog</NavLink>
+                <NavLink href="/me/about">About</NavLink>
+            </div>
+
+            <div class="social-links">
+                <!-- Social media links -->
+            </div>
+        </div>
+    </nav>
+</header>
+```
+
+### Key Elements
+
+- **Site Title**: `<h1 id="title">` contains the main site title/logo
+- **Internal Links**: Navigation links to different pages
+- **Social Links**: Icons linking to social media profiles
+
+## Adding Navigation Links
+
+To add a new page to the navigation menu:
+
+1. Open `src/components/Nav.astro`
+2. Add a new `NavLink` component inside the `internal-links` div:
+
+```astro
+<div class="internal-links">
+    <NavLink href="/me/blog">Blog</NavLink>
+    <NavLink href="/me/about">About</NavLink>
+    <NavLink href="/me/projects">Projects</NavLink>  {/* New link */}
+    <NavLink href="/me/contact">Contact</NavLink>    {/* New link */}
+</div>
+```
+
+## Removing Navigation Links
+
+To remove a navigation link, simply delete or comment out the corresponding `NavLink` component:
+
+```astro
+<div class="internal-links">
+    <NavLink href="/me/blog">Blog</NavLink>
+    {/* <NavLink href="/me/about">About</NavLink> */}  {/* Removed */}
+</div>
+```
+
+## NavLink Component
+
+The `NavLink.astro` component (in `src/components/NavLink.astro`) is a smart navigation link that automatically highlights the active page:
+
+```astro
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<'a'>;
+
+const {href, class: className, ...props} = Astro.props;
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
+const subpath = pathname.match(/[^\/]+/g);
+const isActive = href == pathname || href === '/' + (subpath?.[0] || '');
+---
+
+<a href={href} class:list={[className, {active: isActive}]} {...props}>
+    <slot></slot>
+</a>
+
+<style>
+    a {
+        display: inline-block;
+        text-decoration: none;
+    }
+    a.active {
+        font-weight: bolder;
+        text-decoration: underline;
+    }
+</style>
+```
+
+### How NavLink Works
+
+1. **Active State Detection**: Compares the current URL with the link's `href`
+2. **Automatic Styling**: Applies the `.active` class when the link matches the current page
+3. **Flexible Props**: Accepts any standard anchor (`<a>`) attributes
+
+### Using NavLink
+
+Basic usage:
+
+```astro
+<NavLink href="/me/blog">Blog</NavLink>
+```
+
+With additional attributes:
+
+```astro
+<NavLink href="/me/blog" class="custom-class" data-analytics="blog-link">
+    Blog
+</NavLink>
+```
+
+## Customizing the Site Title
+
+The site title appears in the header as a clickable link to the homepage:
+
+```astro
+<h1 id="title"><a href="/me">दक्ष संगल</a></h1>
+```
+
+To customize it:
+
+```astro
+<h1 id="title"><a href="/me">Your Name</a></h1>
+```
+
+Or use the constant from `consts.ts`:
+
+```astro
+---
+import NavLink from "./NavLink.astro";
+import { SITE_TITLE } from "../consts";
+---
+
+<h1 id="title"><a href="/me">{SITE_TITLE}</a></h1>
+```
+
+## Adding Social Media Links
+
+Social links are defined in the `social-links` div with SVG icons:
+
+```astro
+<div class="social-links">
+    <a href="mailto:your-email@email.com" target="_blank">
+        <span class="sr-only">Send me an email</span>
+        <svg><!-- Email icon SVG --></svg>
+    </a>
+    <a href="https://github.com/yourusername" target="_blank">
+        <span class="sr-only">Go to my GitHub page</span>
+        <svg><!-- GitHub icon SVG --></svg>
+    </a>
+</div>
+```
+
+### Adding a New Social Link
+
+1. Find an SVG icon (e.g., from [Simple Icons](https://simpleicons.org/))
+2. Add a new link in the `social-links` div:
+
+```astro
+<a href="https://instagram.com/yourusername" target="_blank">
+    <span class="sr-only">Follow me on Instagram</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <!-- Paste Instagram icon SVG path here -->
+    </svg>
+</a>
+```
+
+## Navigation Styling
+
+The navigation component includes responsive styles:
+
+```css
+.links {
+    display: flex;
+    justify-content: space-between;
+}
+
+.internal-links {
+    display: flex;
+    font-size: 1.1em;
+    gap: 2em;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .links {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .internal-links {
+        gap: 1rem;
+        font-size: 1rem;
+    }
+}
+```
+
+### Customizing Navigation Layout
+
+To change the navigation layout, modify the styles in `Nav.astro`:
+
+```css
+/* Vertical navigation */
+.internal-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+/* Center-aligned navigation */
+.internal-links {
+    justify-content: center;
+}
+
+/* Adjust spacing */
+.internal-links {
+    gap: 3em;  /* Increase gap between links */
+}
+```
+
+## Navigation in Layout
+
+The `Nav` component is included in `Layout.astro`, making it appear on every page:
+
+```astro
+<body>
+    <div class="app">
+        <Nav />
+        <slot />
+        <Footer/>
+    </div>
+</body>
+```
+
+To create pages without navigation, create a separate layout file without the `<Nav />` component.

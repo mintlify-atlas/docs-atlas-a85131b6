@@ -1,0 +1,197 @@
+---
+title: Content Configuration
+description: Understand the content collection configuration for Daksh Sangal's personal website
+---
+
+## Overview
+
+The website uses Astro's Content Collections API to manage blog posts. Configuration is defined in `src/content.config.ts`.
+
+## Complete Configuration
+
+Here's the actual configuration from `src/content.config.ts`:
+
+```typescript
+import { z, defineCollection } from "astro:content"
+import { glob } from "astro/loaders"
+
+const blog = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+    schema: ({ image }) => z.object({
+        title: z.string(),
+        publishedAt: z.coerce.date(),
+        updatedAt: z.coerce.date().optional(),
+        tags: z.array(z.string()).default(["others"]),
+        unlisted: z.boolean(),
+        slug: z.string().optional(),
+        heroImage: z.optional(image()),
+    })
+})
+
+export const collections = { blog };
+```
+
+## Blog Collection Loader
+
+The blog collection uses the `glob` loader:
+
+```typescript
+loader: glob({ pattern: "**/*.md", base: "./src/content/blog" })
+```
+
+**How it works:**
+
+- **Pattern**: `**/*.md` matches all Markdown files recursively
+- **Base directory**: `./src/content/blog` is the root for blog posts
+- **Auto-discovery**: New files are automatically detected without manual imports
+- **Performance**: Files are loaded and parsed efficiently during build
+
+## Schema Definition
+
+The schema uses Zod for validation and type safety:
+
+```typescript
+schema: ({ image }) => z.object({
+    title: z.string(),
+    publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
+    tags: z.array(z.string()).default(["others"]),
+    unlisted: z.boolean(),
+    slug: z.string().optional(),
+    heroImage: z.optional(image()),
+})
+```
+
+### Field Types and Validation
+
+<AccordionGroup>
+  <Accordion title="title: z.string()">
+    - **Type**: String
+    - **Required**: Yes
+    - **Validation**: Must be a valid string
+    - **Usage**: Displays as the main heading of the blog post
+  </Accordion>
+
+  <Accordion title="publishedAt: z.coerce.date()">
+    - **Type**: Date (coerced from string)
+    - **Required**: Yes
+    - **Validation**: Automatically converts string to Date object
+    - **Format**: Accepts formats like `2025-02-16` or `2025-02-16 10:30:00`
+    - **Usage**: Displayed via the FormatedDate component
+  </Accordion>
+
+  <Accordion title="updatedAt: z.coerce.date().optional()">
+    - **Type**: Date (coerced from string)
+    - **Required**: No
+    - **Validation**: Converts string to Date when provided
+    - **Usage**: Shows "Updated At" label when present
+  </Accordion>
+
+  <Accordion title='tags: z.array(z.string()).default(["others"])'>
+    - **Type**: Array of strings
+    - **Required**: No
+    - **Default**: `["others"]` if not specified
+    - **Validation**: Each item must be a string
+    - **Usage**: Rendered as styled badges in the BlogProse component
+  </Accordion>
+
+  <Accordion title="unlisted: z.boolean()">
+    - **Type**: Boolean
+    - **Required**: Yes
+    - **Validation**: Must be `true` or `false`
+    - **Usage**: Controls visibility in blog listing pages
+  </Accordion>
+
+  <Accordion title="slug: z.string().optional()">
+    - **Type**: String
+    - **Required**: No
+    - **Validation**: Must be a valid string
+    - **Usage**: Defines custom URL slug. Falls back to filename if not provided
+  </Accordion>
+
+  <Accordion title="heroImage: z.optional(image())">
+    - **Type**: Image (Astro's image helper)
+    - **Required**: No
+    - **Validation**: Must be a valid image path that Astro can resolve
+    - **Usage**: Optimized and displayed at the top of blog posts
+    - **Supported formats**: JPEG, PNG, WebP, AVIF, SVG
+  </Accordion>
+</AccordionGroup>
+
+## Type Safety
+
+The configuration provides full TypeScript types:
+
+```typescript
+import type { InferEntrySchema } from "astro:content";
+
+type BlogPost = InferEntrySchema<"blog">;
+```
+
+This gives you:
+- Autocomplete in your IDE
+- Compile-time type checking
+- Runtime validation via Zod
+
+## Collections Export
+
+The configuration exports a collections object:
+
+```typescript
+export const collections = { blog };
+```
+
+This enables:
+- Querying blog posts via `getCollection("blog")`
+- Type-safe access to blog entries
+- Integration with Astro's routing system
+
+## Using the Collection
+
+To query blog posts in your Astro pages:
+
+```typescript
+import { getCollection } from "astro:content";
+
+// Get all blog posts
+const posts = await getCollection("blog");
+
+// Filter out unlisted posts
+const listedPosts = posts.filter(post => !post.data.unlisted);
+
+// Sort by publication date
+const sortedPosts = listedPosts.sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+```
+
+## Validation Behavior
+
+**Build-time validation:**
+- Invalid frontmatter causes build failures
+- Missing required fields are reported
+- Type mismatches are caught early
+
+**Error messages:**
+Zod provides clear error messages:
+```
+Error: Invalid blog post frontmatter
+- title: Required
+- publishedAt: Expected date, received string
+- tags: Expected array, received object
+```
+
+## Adding New Collections
+
+To add a new collection type (e.g., projects, notes):
+
+```typescript
+const projects = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+    schema: z.object({
+        // Your schema here
+    })
+});
+
+export const collections = { blog, projects };
+```

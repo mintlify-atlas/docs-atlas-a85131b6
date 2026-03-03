@@ -1,0 +1,389 @@
+---
+title: Styling
+description: Learn about the styling approach and CSS organization in Daksh Sangal's personal website
+---
+
+## Overview
+
+The website uses a combination of global styles and component-scoped CSS within Astro components. No CSS framework is used—all styles are custom.
+
+## Global Styles
+
+Global styles are defined in `src/styles/globals.css` and set up the design system foundation.
+
+### CSS Custom Properties
+
+```css
+:root {
+    --background: #1C1C1C;
+    --primary-text: #F5E8D8;
+    --accent-1: #FF6F61;
+    --accent-2: #DAA520;
+    --hover: #FF4500;
+}
+```
+
+**Color Variables:**
+
+<CodeGroup>
+```css --background
+--background: #1C1C1C
+/* Dark charcoal background */
+```
+
+```css --primary-text
+--primary-text: #F5E8D8
+/* Warm off-white text */
+```
+
+```css --accent-1
+--accent-1: #FF6F61
+/* Coral red accent (primary) */
+```
+
+```css --accent-2
+--accent-2: #DAA520
+/* Goldenrod accent (secondary) */
+```
+
+```css --hover
+--hover: #FF4500
+/* Orange-red hover state */
+```
+</CodeGroup>
+
+### Typography
+
+The site uses the **Cardo** font family with custom font faces:
+
+```css
+@font-face {
+    font-family: "Cardo";
+    src: url("/me/fonts/Cardo/Cardo-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Cardo";
+    font-weight: 700;
+    src: url("/me/fonts/Cardo/Cardo-Bold.ttf");
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: "Cardo";
+    background-color: var(--background);
+    color: var(--primary-text);
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+```
+
+**Key features:**
+- `font-display: swap` for better loading performance
+- Regular (400) and Bold (700) weights
+- Applied globally via body element
+
+### Base Element Styles
+
+```css
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+a {
+    color: var(--accent-1);
+}
+
+a:hover {
+    color: var(--hover);
+}
+```
+
+### Utility Classes
+
+The `.sr-only` class for screen reader accessibility:
+
+```css
+.sr-only {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    position: absolute !important;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip: rect(1px 1px 1px 1px);
+    clip: rect(1px, 1px, 1px, 1px);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+```
+
+## Component-Scoped Styles
+
+Astro components include scoped `<style>` tags that only apply to that component.
+
+### Example: BlogProse Component
+
+From `src/components/BlogProse.astro`:
+
+```astro
+<style>
+    .formated-date .updated_at {
+        color: var(--accent-2);
+    }
+
+    hr {
+        margin-top: 3em;
+        width: 80%;
+        color: var(--primary-text);
+        opacity: 0.3;
+    }
+
+    .prose-cont {
+        display: flex;
+        width: 50%;
+        flex-direction: column;
+        margin: 2em 0;
+        align-items: center;
+    }
+
+    .image-cont {
+        margin: 1em 0;
+        width: 100%;
+        height: 300px; 
+        overflow: hidden;
+    }
+
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .prose-cont h1 {
+        color: var(--accent-1);
+        font-size: 2em;
+        margin-bottom: 0.3em;
+    }
+
+    .prose-cont .formated-date {
+        margin-bottom: 0.3em;
+        font-size: 1.3em;
+    }
+
+    ul {
+        margin: 1em 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 1em;
+    }
+
+    ul li {
+        background-color: color-mix(in oklab, var(--accent-2) 40%, black 10%);
+        padding: 0.5em;
+        color: var(--primary-text);
+        border-radius: 30%;
+        font-weight: bold;
+        font-size: 1em;
+    }
+
+    @media (max-width: 768px) {
+        .prose-cont {
+            width: 90%;
+            margin: 2em auto;
+        }
+        
+        .image-cont {
+            height: 200px;
+        }
+        
+        .prose-cont h1 {
+            font-size: 1.5em;
+        }
+        
+        ul {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+```
+
+**Styling techniques used:**
+
+1. **Custom properties** for consistent colors
+2. **Flexbox** for layout
+3. **Media queries** for responsive design
+4. **Modern CSS** like `color-mix()` for dynamic colors
+5. **Object-fit** for image handling
+
+### Example: BlogCard Component
+
+From `src/components/BlogCard.astro`:
+
+```astro
+<style>
+    .blog-card {
+        padding: 1em;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .blog-card .image-cont {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .blog-card .blog_title {
+        margin: 0;
+        padding: 0.5em 0;
+    }
+
+    .blog-card .image-cont .image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .blog-card .date {
+        padding: 0;
+        margin: 0;
+        color: var(--primary-text);
+    }
+
+    @media (max-width: 768px) {
+        .blog-card .image-cont {
+            height: 150px;
+        }
+    }
+</style>
+```
+
+### Example: Layout Component
+
+From `src/layouts/Layout.astro`:
+
+```astro
+<style>
+    .app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+    }
+</style>
+```
+
+## Styling Patterns
+
+### Responsive Design
+
+Mobile-first approach with breakpoints:
+
+```css
+@media (max-width: 768px) {
+    /* Mobile styles */
+}
+```
+
+**Common responsive patterns:**
+- Reduce container width on mobile (90% vs 50%)
+- Smaller image heights (200px vs 300px)
+- Smaller font sizes (1.5em vs 2em)
+- Flex-wrap for tags/lists
+
+### Color Mixing
+
+Modern `color-mix()` for dynamic colors:
+
+```css
+background-color: color-mix(in oklab, var(--accent-2) 40%, black 10%);
+```
+
+This creates a darkened version of the accent color for tag backgrounds.
+
+### Image Optimization
+
+Consistent image handling:
+
+```css
+.image-cont {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+```
+
+**Benefits:**
+- Fixed aspect ratio containers
+- Proper cropping with `object-fit: cover`
+- No layout shift on image load
+
+## Style Organization
+
+```
+src/
+├── styles/
+│   └── globals.css          # Global styles and CSS variables
+├── layouts/
+│   └── Layout.astro         # Layout-level scoped styles
+└── components/
+    ├── BlogProse.astro      # Component-specific styles
+    ├── BlogCard.astro       # Component-specific styles
+    └── ...                  # Other components with scoped styles
+```
+
+**Best practices:**
+
+1. **Global styles**: Design tokens, typography, base elements
+2. **Component styles**: Layout and appearance specific to that component
+3. **Scoping**: All component styles are automatically scoped by Astro
+4. **Variables**: Use CSS custom properties for colors and spacing
+5. **Responsive**: Include media queries within component styles
+
+## Adding Custom Styles
+
+### To Global Styles
+
+Edit `src/styles/globals.css`:
+
+```css
+:root {
+    --your-custom-var: #value;
+}
+```
+
+### To Component Styles
+
+Add a `<style>` tag in your `.astro` component:
+
+```astro
+<div class="my-component">
+    <!-- content -->
+</div>
+
+<style>
+    .my-component {
+        /* your styles */
+    }
+</style>
+```
+
+Styles are automatically scoped and won't leak to other components.
